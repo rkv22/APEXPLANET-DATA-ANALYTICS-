@@ -1,6 +1,6 @@
 # 🪐 APEXPLANET DATA ANALYTICS
 
-Welcome to the **ApexPlanet Data Analytics** repository. This repository organizes all tasks, datasets, exploratory analyses, scripts, reports, and dashboards.
+Welcome to the **ApexPlanet Data Analytics** repository. This repository organizes all tasks, datasets, exploratory analyses, SQL pipelines, visualization exports, scripts, reports, and interactive dashboards.
 
 ---
 
@@ -10,28 +10,44 @@ Welcome to the **ApexPlanet Data Analytics** repository. This repository organiz
 APEXPLANET-DATA-ANALYTICS-/
 ├── .gitignore
 ├── requirements.txt
-├── README.md                          # Main project index
-└── task-1/                            # TASK 1: Foundational Setup & EDA
+├── README.md                                  # Main project index
+├── task-1/                                    # TASK 1: Foundational Setup & EDA
+│   ├── data/
+│   ├── notebooks/
+│   │   └── 01_exploratory_data_analysis.ipynb
+│   ├── scripts/
+│   ├── reports/
+│   ├── dashboards/
+│   │   └── index.html
+│   └── README.md
+├── task-2/                                    # TASK 2: SQL for Data Extraction
+│   ├── data/
+│   │   └── superstore_analytics.db            # SQLite DB (flat + star schema + views)
+│   ├── sql/
+│   │   ├── 01_sql_fundamentals.sql
+│   │   ├── 02_advanced_sql.sql
+│   │   └── 03_business_questions.sql
+│   ├── scripts/
+│   ├── notebooks/
+│   │   └── 02_python_sql_integration.ipynb
+│   ├── reports/
+│   └── README.md
+└── task-3/                                    # TASK 3: Data Visualization & Dashboarding
     ├── data/
-    │   ├── raw/
-    │   │   └── superstore_sales.csv
-    │   └── processed/
-    │       ├── superstore_sales_cleaned.csv
-    │       └── superstore.db          # SQLite Database (via SQLAlchemy)
-    ├── notebooks/
-    │   └── 01_exploratory_data_analysis.ipynb
+    │   ├── superstore_bi_ready.csv
+    │   └── superstore_bi_ready.xlsx           # Power BI / Tableau ready workbook
     ├── scripts/
-    │   ├── download_data.py
-    │   ├── data_cleaning.py
-    │   ├── create_notebook.py
-    │   └── generate_eda_visualizations.py
-    ├── reports/
-    │   ├── EDA_Executive_Summary.md
-    │   └── *.png                      # 7 analytical charts
+    ├── notebooks/
+    │   └── 03_data_visualization_dashboarding.ipynb
+    ├── exports/
+    │   ├── png/                               # Matplotlib, Seaborn & Plotly PNGs
+    │   └── html/                              # Interactive Plotly HTML charts
     ├── dashboards/
-    │   └── index.html                 # Interactive Plotly dashboard
-    ├── requirements.txt
-    └── README.md                      # Task 1 detailed documentation
+    │   └── executive_bi_dashboard.html        # Interactive Bar, Line, Pie, Map & Matrix + Slicers
+    ├── powerbi/
+    │   ├── DAX_Measures_and_Columns.dax
+    │   └── PowerBI_Tableau_Setup_Guide.md
+    └── README.md
 ```
 
 ---
@@ -41,13 +57,12 @@ APEXPLANET-DATA-ANALYTICS-/
 | Task | Title | Timeline | Status | Link |
 | :---: | :--- | :---: | :---: | :--- |
 | **01** | **Foundational Setup & Exploratory Data Analysis (EDA)** | 6 Days | ✅ Completed | [Explore Task 1](./task-1/README.md) |
-| **02** | *(Upcoming Task)* | - | ⏳ Pending | - |
+| **02** | **SQL for Data Extraction** | 7 Days | ✅ Completed | [Explore Task 2](./task-2/README.md) |
+| **03** | **Data Visualization & Dashboarding** | 7 Days | ✅ Completed | [Explore Task 3](./task-3/README.md) |
 
 ---
 
-## 🚀 Quickstart for Task 1
-
-To set up the environment and explore Task 1:
+## 🚀 Quickstart
 
 ```bash
 # Clone the repository
@@ -58,18 +73,36 @@ cd APEXPLANET-DATA-ANALYTICS-
 python3 -m venv .venv
 source .venv/bin/activate  # On Windows: .venv\Scripts\activate
 pip install -r requirements.txt
+```
 
-# Run data pipeline and visualizations
+### Run Task 1 (Foundational Setup & EDA)
+```bash
 cd task-1
 python scripts/download_data.py
 python scripts/data_cleaning.py
 python scripts/generate_eda_visualizations.py
-
-# Launch Jupyter Notebook
 jupyter notebook notebooks/01_exploratory_data_analysis.ipynb
 ```
 
-For complete details on findings, charts, and methodology, see [Task 1 README](./task-1/README.md).
+### Run Task 2 (SQL for Data Extraction)
+```bash
+cd task-2
+python scripts/setup_database.py
+python scripts/run_sql_queries.py
+jupyter notebook notebooks/02_python_sql_integration.ipynb
+```
+
+### Run Task 3 (Data Visualization & Dashboarding)
+```bash
+cd task-3
+python scripts/prepare_bi_dataset.py
+python scripts/generate_matplotlib_plots.py
+python scripts/generate_seaborn_plots.py
+python scripts/generate_plotly_charts.py
+python scripts/build_executive_dashboard.py
+jupyter notebook notebooks/03_data_visualization_dashboarding.ipynb
+open dashboards/executive_bi_dashboard.html
+```
 
 ---
 

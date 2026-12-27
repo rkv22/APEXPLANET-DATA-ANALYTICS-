@@ -1,0 +1,120 @@
+-- =============================================================================
+-- TASK 3 (Day 16-18): Power BI DAX Measures & Calculated Columns
+-- Dataset Table Name in Power BI: Orders (from task-3/data/superstore_bi_ready.xlsx)
+-- =============================================================================
+
+-- -----------------------------------------------------------------------------
+-- SECTION 1: CALCULATED COLUMNS (Add to 'Orders' Table)
+-- -----------------------------------------------------------------------------
+
+-- 1. Discount Tier Classification
+Discount Tier =
+SWITCH(
+    TRUE(),
+    Orders[discount] = 0, "0% (No Discount)",
+    Orders[discount] <= 0.10, "1% - 10%",
+    Orders[discount] <= 0.20, "11% - 20%",
+    Orders[discount] <= 0.30, "21% - 30%",
+    "> 30% (Heavy)"
+)
+
+-- 2. Order Profitability Status Flag
+Profit Status =
+IF(
+    Orders[profit] > 0,
+    "Profitable",
+    IF(Orders[profit] = 0, "Break-Even", "Loss-Making")
+)
+
+-- 3. Shipping SLA Category
+Shipping Speed Tier =
+SWITCH(
+    TRUE(),
+    Orders[shipping_days] <= 2, "Fast (1-2 Days)",
+    Orders[shipping_days] <= 4, "Standard (3-4 Days)",
+    "Slow (5+ Days)"
+)
+
+-- 4. Year-Quarter Sortable Label
+Year Quarter Label =
+Orders[order_year] & " Q" & QUARTER(Orders[order_date])
+
+
+-- -----------------------------------------------------------------------------
+-- SECTION 2: CORE KPI MEASURES (Create in '_Measures' or 'Orders' Table)
+-- -----------------------------------------------------------------------------
+
+-- 1. Total Sales Revenue
+Total Sales = SUM(Orders[sales])
+
+-- 2. Total Operating Profit
+Total Profit = SUM(Orders[profit])
+
+-- 3. Total Units Sold
+Total Quantity = SUM(Orders[quantity])
+
+-- 4. Total Unique Orders
+Total Orders = DISTINCTCOUNT(Orders[order_id])
+
+-- 5. Overall Profit Margin (%)
+Profit Margin % =
+DIVIDE([Total Profit], [Total Sales], 0)
+
+-- 6. Average Order Value (AOV)
+Avg Order Value =
+DIVIDE([Total Sales], [Total Orders], 0)
+
+-- 7. Average Discount Rate (%)
+Avg Discount % = AVERAGE(Orders[discount])
+
+-- 8. Average Shipping Duration (Days)
+Avg Shipping Days = AVERAGE(Orders[shipping_days])
+
+-- 9. Loss-Making Orders Count & Rate %
+Loss Making Orders =
+CALCULATE(
+    [Total Orders],
+    Orders[profit] < 0
+)
+
+Loss Order Rate % =
+DIVIDE([Loss Making Orders], [Total Orders], 0)
+
+-- 10. Revenue Share % (Dynamic across Filters/Slicers)
+Revenue Share % =
+DIVIDE(
+    [Total Sales],
+    CALCULATE([Total Sales], ALLSELECTED(Orders)),
+    0
+)
+
+
+-- -----------------------------------------------------------------------------
+-- SECTION 3: TIME INTELLIGENCE MEASURES (Requires Date Table or Orders[order_date])
+-- -----------------------------------------------------------------------------
+
+-- 11. Prior Month Sales (MoM Comparison)
+Prev Month Sales =
+CALCULATE(
+    [Total Sales],
+    DATEADD(Orders[order_date], -1, MONTH)
+)
+
+-- 12. Month-over-Month Sales Growth (%)
+MoM Sales Growth % =
+DIVIDE([Total Sales] - [Prev Month Sales], [Prev Month Sales], 0)
+
+-- 13. Cumulative Year-to-Date (YTD) Sales
+YTD Sales =
+TOTALYTD([Total Sales], Orders[order_date])
+
+-- 14. Prior Year Sales (YoY Comparison)
+Prior Year Sales =
+CALCULATE(
+    [Total Sales],
+    SAMEPERIODLASTYEAR(Orders[order_date])
+)
+
+-- 15. Year-over-Year Growth (%)
+YoY Sales Growth % =
+DIVIDE([Total Sales] - [Prior Year Sales], [Prior Year Sales], 0)
