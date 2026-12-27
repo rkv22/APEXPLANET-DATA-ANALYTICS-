@@ -24,7 +24,8 @@ task-3/
 │   ├── generate_matplotlib_plots.py               # Day 14: Line, Bar, Scatter & Histogram plots (PNG)
 │   ├── generate_seaborn_plots.py                  # Day 14-15: Heatmap, Pairplot & Boxen plots (PNG)
 │   ├── generate_plotly_charts.py                  # Day 15: Interactive Plotly charts (HTML + PNG)
-│   ├── build_executive_dashboard.py               # Generates interactive Power BI-style web dashboard
+│   ├── build_executive_dashboard.py               # Generates interactive Executive BI dashboard (HTML)
+│   ├── create_tableau_twbx.py                     # Packages Tableau workbook (.twbx) with CSV data
 │   └── create_task3_notebook.py                   # Generates the Task 3 Jupyter Notebook
 ├── notebooks/
 │   └── 03_data_visualization_dashboarding.ipynb   # Executed notebook with all plots & outputs
@@ -47,7 +48,9 @@ task-3/
 │       ├── plotly_03_category_sunburst.html
 │       └── plotly_04_us_state_map.html
 ├── dashboards/
-│   └── executive_bi_dashboard.html                # Interactive BI Dashboard (Bar, Line, Pie, Map, Matrix + Slicers)
+│   ├── executive_bi_dashboard.html                # Executive BI Dashboard (6 KPIs, 7 visuals + Date/Region/Category filters)
+│   ├── ApexPlanet_Superstore_Executive_Dashboard.twbx # Tableau Packaged Workbook (.twbx)
+│   └── Publishing_Guide.md                        # Steps to publish to Tableau Public / Power BI / GitHub Pages
 ├── powerbi/
 │   ├── DAX_Measures_and_Columns.dax               # Complete Power BI DAX formulas
 │   └── PowerBI_Tableau_Setup_Guide.md             # Step-by-step Power BI & Tableau setup guide
@@ -82,11 +85,22 @@ task-3/
   - Calculated Columns: `Discount Tier`, `Profit Status`, `Shipping Speed Tier`, `Year Quarter Label`.
   - Measures: `Total Sales`, `Total Profit`, `Total Orders`, `Profit Margin %`, `Avg Order Value`, `Loss Making Orders`, `Loss Order Rate %`, `Revenue Share %`, `YTD Sales`, `MoM Sales Growth %`, `YoY Sales Growth %`.
 - **Interactive BI Dashboard (`dashboards/executive_bi_dashboard.html`):**
-  - Built a standalone interactive Power BI / Tableau–style dashboard powered by all 5,000 order records, featuring:
-    - **Slicers & Filters:** Order Year, Region, Category, Customer Segment, Ship Mode + Reset button.
-    - **5 Dynamic KPI Cards:** Total Sales, Total Profit, Profit Margin %, Total Orders, Loss Order Rate %.
-    - **All 5 Required Chart Types:** Line Chart (Monthly Trend), Pie/Donut Chart (Segment Share), Bar Chart (Sub-Category Sales vs. Profit), US Choropleth Map (State Profitability), and Interactive Matrix Table (Category → Sub-Category × Year).
+  - Built a standalone Power BI / Tableau–style dashboard powered by all 5,000 order records.
 - **Power BI & Tableau Walkthrough:** Full step-by-step setup guide in [`powerbi/PowerBI_Tableau_Setup_Guide.md`](./powerbi/PowerBI_Tableau_Setup_Guide.md).
+
+### 3. Day 19–20: Executive Interactive Dashboard & Publishing
+- **6 Dynamic KPI Cards:** Total Sales (`$6,258,802`), Total Profit (`$532,605`), Profit Margin (`8.51%`), Unique Customers (`700`), Total Orders (`5,000`), and Loss Order Rate (`24.22%`).
+- **7 Executive Visuals (`dashboards/executive_bi_dashboard.html`):**
+  1. **Sales & Profit Trend** (Line Chart across 23 months)
+  2. **Category Breakdown** (Donut Chart)
+  3. **Sub-Category Sales vs. Profit** (Grouped Bar Chart)
+  4. **Geographic Performance Map** (US State Choropleth Map)
+  5. **Top 10 Products by Total Sales** (Horizontal Bar Chart)
+  6. **Top 10 Customers by Total Spend** (Horizontal Bar Chart)
+  7. **Category & Sub-Category Performance Matrix** (2023 vs. 2024 Interactive Table)
+- **Filter Panel:** Start Date & End Date pickers (`2023-01-01` to `2024-11-30`), Region, Category, Segment, Ship Mode, and Reset Filters button.
+- **Tableau Packaged Workbook (`dashboards/ApexPlanet_Superstore_Executive_Dashboard.twbx`):** Bundled `.twb` + `superstore_bi_ready.csv` ready to open in Tableau Public / Tableau Desktop and publish for a shareable link.
+- **Publishing Guide:** See [`dashboards/Publishing_Guide.md`](./dashboards/Publishing_Guide.md) for Tableau Public, Power BI Service, and instant GitHub Pages link setup.
 
 ---
 
@@ -103,8 +117,9 @@ python task-3/scripts/generate_matplotlib_plots.py
 python task-3/scripts/generate_seaborn_plots.py
 python task-3/scripts/generate_plotly_charts.py
 
-# 3. Build interactive Executive BI Dashboard
+# 3. Build interactive Executive BI Dashboard & Tableau .twbx package
 python task-3/scripts/build_executive_dashboard.py
+python task-3/scripts/create_tableau_twbx.py
 
 # 4. Launch Jupyter Notebook or open the BI Dashboard in browser
 jupyter notebook task-3/notebooks/03_data_visualization_dashboarding.ipynb
@@ -121,7 +136,12 @@ open task-3/dashboards/executive_bi_dashboard.html
 - [x] BI-ready dataset & Excel workbook (`task-3/data/superstore_bi_ready.xlsx`)
 - [x] Power BI DAX Calculated Columns & Measures (`task-3/powerbi/DAX_Measures_and_Columns.dax`)
 - [x] Power BI / Tableau Setup Guide (`task-3/powerbi/PowerBI_Tableau_Setup_Guide.md`)
-- [x] Interactive Executive BI Dashboard with Bar, Line, Pie, Map, Matrix & Slicers (`task-3/dashboards/executive_bi_dashboard.html`)
+- [x] Interactive Executive BI Dashboard with 6 KPI cards, 7 visuals (Line, Donut, Bar, US Map, Top 10 Products, Top 10 Customers, Matrix) & Date/Region/Category filter panel (`task-3/dashboards/executive_bi_dashboard.html`)
+- [x] Tableau Packaged Workbook (`task-3/dashboards/ApexPlanet_Superstore_Executive_Dashboard.twbx`)
+- [x] Publishing & Shareable Link Guide (`task-3/dashboards/Publishing_Guide.md`)
+
+### 📣 LinkedIn Post Deliverable
+> Task 3 complete! Built interactive dashboard showing $6.26M in total sales, $532.6K profit (8.51% margin), 700 customers, and 5,000 orders across US regions & categories. Check out the link in comments. #PowerBI #DataVisualization
 
 ---
 

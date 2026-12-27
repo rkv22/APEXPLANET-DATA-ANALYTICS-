@@ -1,16 +1,18 @@
 """
-Interactive Executive BI Dashboard Builder for Task 3 (Power BI / Tableau Style).
+Interactive Executive BI Dashboard Builder for Task 3 (Day 19-20).
 
-Embeds the 5,000 cleaned Superstore records into a standalone interactive HTML dashboard
+Embeds all 5,000 cleaned Superstore records into a standalone interactive HTML dashboard
 (`task-3/dashboards/executive_bi_dashboard.html`) featuring:
-- Live Slicers & Filters: Order Year, Region, Category, Segment, Ship Mode
-- DAX-style Dynamic KPI Cards: Total Sales, Total Profit, Profit Margin %, Total Orders, Loss Order Rate %
-- All 5 Core BI Visuals:
-  1. Bar Chart (Sub-Category Sales & Profit)
-  2. Line Chart (Monthly Sales & Profit Trend)
-  3. Pie / Donut Chart (Sales Share by Customer Segment)
-  4. US Choropleth Map (State Profitability & Revenue)
-  5. Matrix Pivot Table (Category > Sub-Category by Year with Margin % & Avg Discount)
+- Interactive Filter Panel: Date Range (Start/End Date), Region, Category, Segment, Ship Mode
+- 6 Dynamic KPI Cards: Total Sales, Total Profit, Profit Margin %, Unique Customers, Total Orders, Loss Order Rate %
+- 7 Core Executive Visuals:
+  1. Sales & Profit Trend (Line Chart)
+  2. Category Breakdown (Donut Chart)
+  3. Sub-Category Sales vs. Profit (Bar Chart)
+  4. Geographic Map (US State Choropleth Map)
+  5. Top 10 Products by Sales (Horizontal Bar Chart)
+  6. Top 10 Customers by Spend (Horizontal Bar Chart)
+  7. Category & Sub-Category Performance Matrix (Interactive Table)
 """
 
 import json
@@ -28,7 +30,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ApexPlanet BI Dashboard — Superstore Sales & Profitability (Task 3)</title>
+  <title>ApexPlanet Executive BI Dashboard — Superstore Sales (Task 3)</title>
   <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
   <style>
     :root {
@@ -40,6 +42,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       --green: #10b981;
       --red: #ef4444;
       --amber: #f59e0b;
+      --purple: #7c3aed;
       --border: #e2e8f0;
       --muted: #64748b;
     }
@@ -53,35 +56,37 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     }
     .topbar h1 { font-size: 22px; font-weight: 700; }
     .topbar p { font-size: 13px; color: #cbd5e1; margin-top: 3px; }
-    .badge { background: rgba(255,255,255,0.15); padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+    .badge { background: rgba(255,255,255,0.16); padding: 6px 14px; border-radius: 999px; font-size: 12px; font-weight: 600; }
 
     .slicers {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px;
       background: var(--surface); padding: 14px 18px; border-radius: 10px;
       border: 1px solid var(--border); margin-bottom: 16px; align-items: end;
     }
     .slicer-group label { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--muted); margin-bottom: 5px; }
-    .slicer-group select {
-      width: 100%; padding: 8px 10px; border-radius: 7px; border: 1px solid #cbd5e1;
+    .slicer-group select, .slicer-group input {
+      width: 100%; padding: 7px 10px; border-radius: 7px; border: 1px solid #cbd5e1;
       background: #f8fafc; font-size: 13px; color: var(--navy);
     }
     .reset-btn {
-      padding: 9px 14px; border: none; border-radius: 7px; background: var(--primary);
+      width: 100%; padding: 9px 14px; border: none; border-radius: 7px; background: var(--primary);
       color: #fff; font-weight: 600; font-size: 13px; cursor: pointer;
     }
     .reset-btn:hover { background: #1e40af; }
 
-    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin-bottom: 16px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; margin-bottom: 16px; }
     .kpi-card {
-      background: var(--surface); padding: 16px 18px; border-radius: 10px;
+      background: var(--surface); padding: 15px 16px; border-radius: 10px;
       border: 1px solid var(--border); border-left: 4px solid var(--primary);
       box-shadow: 0 1px 3px rgba(0,0,0,0.04);
     }
     .kpi-card.green { border-left-color: var(--green); }
     .kpi-card.amber { border-left-color: var(--amber); }
+    .kpi-card.purple { border-left-color: var(--purple); }
+    .kpi-card.teal { border-left-color: var(--teal); }
     .kpi-card.red { border-left-color: var(--red); }
-    .kpi-label { font-size: 11.5px; text-transform: uppercase; color: var(--muted); font-weight: 700; letter-spacing: 0.4px; }
-    .kpi-val { font-size: 24px; font-weight: 800; margin-top: 6px; color: var(--navy); }
+    .kpi-label { font-size: 11px; text-transform: uppercase; color: var(--muted); font-weight: 700; letter-spacing: 0.4px; }
+    .kpi-val { font-size: 22px; font-weight: 800; margin-top: 5px; color: var(--navy); }
     .kpi-sub { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
 
     .charts-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 16px; }
@@ -115,15 +120,19 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   <div class="topbar">
     <div>
       <h1>ApexPlanet Executive BI Dashboard (Task 3)</h1>
-      <p>Interactive Power BI / Tableau-Style Analytics — Bar, Line, Pie, US Map, Matrix &amp; Live Slicers</p>
+      <p>Interactive Sales, Customer, Product &amp; Geographic Analytics — 7 Visuals + Live Filter Panel</p>
     </div>
     <div class="badge" id="recordBadge">5,000 Orders Loaded</div>
   </div>
 
   <div class="slicers">
     <div class="slicer-group">
-      <label for="fYear">Order Year</label>
-      <select id="fYear"><option value="ALL">All Years (2023–2024)</option></select>
+      <label for="fStartDate">Start Date</label>
+      <input type="date" id="fStartDate" value="2023-01-01" min="2023-01-01" max="2024-11-30" />
+    </div>
+    <div class="slicer-group">
+      <label for="fEndDate">End Date</label>
+      <input type="date" id="fEndDate" value="2024-11-30" min="2023-01-01" max="2024-11-30" />
     </div>
     <div class="slicer-group">
       <label for="fRegion">Region</label>
@@ -134,7 +143,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       <select id="fCategory"><option value="ALL">All Categories</option></select>
     </div>
     <div class="slicer-group">
-      <label for="fSegment">Customer Segment</label>
+      <label for="fSegment">Segment</label>
       <select id="fSegment"><option value="ALL">All Segments</option></select>
     </div>
     <div class="slicer-group">
@@ -148,27 +157,32 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
   <div class="kpi-grid">
     <div class="kpi-card">
-      <div class="kpi-label">Total Sales (DAX: SUM)</div>
+      <div class="kpi-label">Total Sales</div>
       <div class="kpi-val" id="kpiSales">$0</div>
       <div class="kpi-sub" id="kpiUnits">0 units sold</div>
     </div>
     <div class="kpi-card green">
-      <div class="kpi-label">Total Profit (DAX: SUM)</div>
+      <div class="kpi-label">Total Profit</div>
       <div class="kpi-val" id="kpiProfit">$0</div>
-      <div class="kpi-sub" id="kpiAov">Avg Order Value: $0</div>
+      <div class="kpi-sub" id="kpiAov">Avg Order: $0</div>
     </div>
     <div class="kpi-card amber">
-      <div class="kpi-label">Profit Margin % (DAX: DIVIDE)</div>
+      <div class="kpi-label">Profit Margin %</div>
       <div class="kpi-val" id="kpiMargin">0.0%</div>
       <div class="kpi-sub" id="kpiDisc">Avg Discount: 0.0%</div>
     </div>
-    <div class="kpi-card">
-      <div class="kpi-label">Total Orders (DISTINCTCOUNT)</div>
+    <div class="kpi-card purple">
+      <div class="kpi-label">Total Customers</div>
+      <div class="kpi-val" id="kpiCustomers">0</div>
+      <div class="kpi-sub">Unique active buyers</div>
+    </div>
+    <div class="kpi-card teal">
+      <div class="kpi-label">Total Orders</div>
       <div class="kpi-val" id="kpiOrders">0</div>
-      <div class="kpi-sub">Filtered order lines</div>
+      <div class="kpi-sub">Completed orders</div>
     </div>
     <div class="kpi-card red">
-      <div class="kpi-label">Loss Order Rate % (CALCULATE)</div>
+      <div class="kpi-label">Loss Order Rate %</div>
       <div class="kpi-val" id="kpiLossRate">0.0%</div>
       <div class="kpi-sub" id="kpiLossCount">0 loss-making orders</div>
     </div>
@@ -176,25 +190,34 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
   <div class="charts-grid">
     <div class="card col-7">
-      <h2>1. Line Chart — Monthly Sales &amp; Profit Trend</h2>
+      <h2>1. Sales &amp; Profit Trend (Line Chart)</h2>
       <div id="lineChart" style="height: 340px;"></div>
     </div>
     <div class="card col-5">
-      <h2>2. Pie / Donut Chart — Revenue Share by Customer Segment</h2>
-      <div id="pieChart" style="height: 340px;"></div>
+      <h2>2. Category Breakdown (Donut Chart)</h2>
+      <div id="donutChart" style="height: 340px;"></div>
     </div>
 
     <div class="card col-6">
-      <h2>3. Bar Chart — Sub-Category Sales vs. Profit</h2>
+      <h2>3. Sub-Category Sales vs. Profit (Bar Chart)</h2>
       <div id="barChart" style="height: 370px;"></div>
     </div>
     <div class="card col-6">
-      <h2>4. US Map — State Profitability Choropleth</h2>
+      <h2>4. Geographic Performance Map (US States)</h2>
       <div id="mapChart" style="height: 370px;"></div>
     </div>
 
+    <div class="card col-6">
+      <h2>5. Top 10 Products by Total Sales</h2>
+      <div id="topProductsChart" style="height: 380px;"></div>
+    </div>
+    <div class="card col-6">
+      <h2>6. Top 10 Customers by Total Spend</h2>
+      <div id="topCustomersChart" style="height: 380px;"></div>
+    </div>
+
     <div class="card col-12">
-      <h2>5. Matrix Table — Category &amp; Sub-Category Performance Matrix (Sales, Profit, Margin %, Avg Discount %)</h2>
+      <h2>7. Category &amp; Sub-Category Performance Matrix (2023 vs. 2024)</h2>
       <div class="matrix-wrap">
         <table class="matrix" id="matrixTable">
           <thead>
@@ -218,7 +241,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   </div>
 
   <footer>
-    ApexPlanet Data Analytics — Task 3: Data Visualization &amp; Dashboarding | Powered by Cleaned Superstore Dataset &amp; Plotly.js
+    ApexPlanet Data Analytics — Task 3: Executive BI Dashboard | Built by Rohit Kumar Verma (@rkv22)
   </footer>
 
   <script>
@@ -237,20 +260,21 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       });
     }
 
-    populateSelect("fYear", [...new Set(RAW_DATA.map((d) => String(d.y)))]);
     populateSelect("fRegion", [...new Set(RAW_DATA.map((d) => d.r))]);
     populateSelect("fCategory", [...new Set(RAW_DATA.map((d) => d.c))]);
     populateSelect("fSegment", [...new Set(RAW_DATA.map((d) => d.seg))]);
     populateSelect("fShip", [...new Set(RAW_DATA.map((d) => d.sm))]);
 
     function getFiltered() {
-      const y = document.getElementById("fYear").value;
+      const sd = document.getElementById("fStartDate").value || "2023-01-01";
+      const ed = document.getElementById("fEndDate").value || "2024-11-30";
       const r = document.getElementById("fRegion").value;
       const c = document.getElementById("fCategory").value;
       const seg = document.getElementById("fSegment").value;
       const sm = document.getElementById("fShip").value;
       return RAW_DATA.filter((d) =>
-        (y === "ALL" || String(d.y) === y) &&
+        d.dt >= sd &&
+        d.dt <= ed &&
         (r === "ALL" || d.r === r) &&
         (c === "ALL" || d.c === c) &&
         (seg === "ALL" || d.seg === seg) &&
@@ -265,6 +289,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       const totalSales = rows.reduce((a, b) => a + b.s, 0);
       const totalProfit = rows.reduce((a, b) => a + b.p, 0);
       const totalUnits = rows.reduce((a, b) => a + b.q, 0);
+      const uniqueCustomers = new Set(rows.map((d) => d.cid)).size;
       const avgDisc = rows.length ? (rows.reduce((a, b) => a + b.d, 0) / rows.length) * 100 : 0;
       const lossCount = rows.filter((d) => d.p < 0).length;
       const margin = totalSales ? (totalProfit / totalSales) * 100 : 0;
@@ -274,14 +299,15 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       document.getElementById("kpiSales").textContent = fmtCurrency(totalSales);
       document.getElementById("kpiUnits").textContent = `${totalUnits.toLocaleString()} units sold`;
       document.getElementById("kpiProfit").textContent = fmtCurrency(totalProfit);
-      document.getElementById("kpiAov").textContent = `Avg Order Value: ${fmtCurrency(aov)}`;
+      document.getElementById("kpiAov").textContent = `Avg Order: ${fmtCurrency(aov)}`;
       document.getElementById("kpiMargin").textContent = fmtPct(margin);
       document.getElementById("kpiDisc").textContent = `Avg Discount: ${fmtPct(avgDisc)}`;
+      document.getElementById("kpiCustomers").textContent = uniqueCustomers.toLocaleString();
       document.getElementById("kpiOrders").textContent = rows.length.toLocaleString();
       document.getElementById("kpiLossRate").textContent = fmtPct(lossRate);
       document.getElementById("kpiLossCount").textContent = `${lossCount.toLocaleString()} loss-making orders`;
 
-      // 1. Line Chart (Monthly)
+      // 1. Line Chart (Monthly Sales & Profit)
       const monthMap = {};
       rows.forEach((d) => {
         if (!monthMap[d.ym]) monthMap[d.ym] = { s: 0, p: 0 };
@@ -294,15 +320,15 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         { x: months, y: months.map((m) => monthMap[m].p), name: "Profit ($)", type: "scatter", mode: "lines+markers", line: { color: "#10b981", width: 2.5 } }
       ], { margin: { t: 15, b: 55, l: 60, r: 15 }, xaxis: { tickangle: -40 }, legend: { orientation: "h", y: 1.12 } }, { responsive: true });
 
-      // 2. Pie / Donut Chart (Segment)
-      const segMap = {};
-      rows.forEach((d) => { segMap[d.seg] = (segMap[d.seg] || 0) + d.s; });
-      const segKeys = Object.keys(segMap);
-      Plotly.newPlot("pieChart", [{
-        labels: segKeys,
-        values: segKeys.map((k) => segMap[k]),
+      // 2. Donut Chart (Category Breakdown)
+      const catMap = {};
+      rows.forEach((d) => { catMap[d.c] = (catMap[d.c] || 0) + d.s; });
+      const catKeys = Object.keys(catMap);
+      Plotly.newPlot("donutChart", [{
+        labels: catKeys,
+        values: catKeys.map((k) => catMap[k]),
         type: "pie",
-        hole: 0.45,
+        hole: 0.48,
         marker: { colors: ["#2563eb", "#10b981", "#f59e0b"] },
         textinfo: "label+percent"
       }], { margin: { t: 15, b: 15, l: 15, r: 15 }, showlegend: true }, { responsive: true });
@@ -339,7 +365,44 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         colorbar: { title: "Profit ($)" }
       }], { geo: { scope: "usa", bgcolor: "rgba(0,0,0,0)" }, margin: { t: 10, b: 10, l: 10, r: 10 } }, { responsive: true });
 
-      // 5. Matrix Table (Category > Sub-Category x Year)
+      // 5. Top 10 Products by Sales
+      const prodMap = {};
+      rows.forEach((d) => {
+        if (!prodMap[d.pn]) prodMap[d.pn] = { s: 0, p: 0 };
+        prodMap[d.pn].s += d.s;
+        prodMap[d.pn].p += d.p;
+      });
+      const topProds = Object.keys(prodMap).sort((a, b) => prodMap[b].s - prodMap[a].s).slice(0, 10).reverse();
+      Plotly.newPlot("topProductsChart", [{
+        y: topProds,
+        x: topProds.map((k) => prodMap[k].s),
+        text: topProds.map((k) => `${fmtCurrency(prodMap[k].s)} (Profit: ${fmtCurrency(prodMap[k].p)})`),
+        hoverinfo: "y+text",
+        type: "bar",
+        orientation: "h",
+        marker: { color: "#2563eb" }
+      }], { margin: { t: 15, b: 40, l: 155, r: 20 }, xaxis: { title: "Total Sales ($)" } }, { responsive: true });
+
+      // 6. Top 10 Customers by Spend
+      const custMap = {};
+      rows.forEach((d) => {
+        if (!custMap[d.cn]) custMap[d.cn] = { s: 0, p: 0, n: 0 };
+        custMap[d.cn].s += d.s;
+        custMap[d.cn].p += d.p;
+        custMap[d.cn].n += 1;
+      });
+      const topCusts = Object.keys(custMap).sort((a, b) => custMap[b].s - custMap[a].s).slice(0, 10).reverse();
+      Plotly.newPlot("topCustomersChart", [{
+        y: topCusts,
+        x: topCusts.map((k) => custMap[k].s),
+        text: topCusts.map((k) => `${fmtCurrency(custMap[k].s)} | ${custMap[k].n} orders | Profit: ${fmtCurrency(custMap[k].p)}`),
+        hoverinfo: "y+text",
+        type: "bar",
+        orientation: "h",
+        marker: { color: "#0d9488" }
+      }], { margin: { t: 15, b: 40, l: 110, r: 20 }, xaxis: { title: "Total Spend ($)" } }, { responsive: true });
+
+      // 7. Matrix Table (Category > Sub-Category x Year)
       const mat = {};
       rows.forEach((d) => {
         if (!mat[d.c]) mat[d.c] = {};
@@ -379,11 +442,13 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       });
     }
 
-    ["fYear", "fRegion", "fCategory", "fSegment", "fShip"].forEach((id) => {
+    ["fStartDate", "fEndDate", "fRegion", "fCategory", "fSegment", "fShip"].forEach((id) => {
       document.getElementById(id).addEventListener("change", renderDashboard);
     });
     document.getElementById("resetBtn").addEventListener("click", () => {
-      ["fYear", "fRegion", "fCategory", "fSegment", "fShip"].forEach((id) => {
+      document.getElementById("fStartDate").value = "2023-01-01";
+      document.getElementById("fEndDate").value = "2024-11-30";
+      ["fRegion", "fCategory", "fSegment", "fShip"].forEach((id) => {
         document.getElementById(id).value = "ALL";
       });
       renderDashboard();
@@ -401,12 +466,16 @@ def build_dashboard() -> None:
     compact = [
         {
             "y": int(r["order_year"]),
+            "dt": str(r["order_date"])[:10],
             "ym": str(r["order_year_month"]),
             "r": str(r["region"]),
             "st": str(r["state_code"]),
             "sn": str(r["state"]),
             "c": str(r["category"]),
             "sc": str(r["sub_category"]),
+            "pn": str(r["product_name"]),
+            "cid": str(r["customer_id"]),
+            "cn": str(r["customer_name"]),
             "seg": str(r["segment"]),
             "sm": str(r["ship_mode"]),
             "s": round(float(r["sales"]), 2),
