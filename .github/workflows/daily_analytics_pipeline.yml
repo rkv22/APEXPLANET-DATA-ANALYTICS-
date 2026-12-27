@@ -1,0 +1,39 @@
+name: Daily ApexPlanet Analytics Pipeline
+
+on:
+  schedule:
+    # Runs daily at 06:00 UTC (11:30 IST)
+    - cron: '0 6 * * *'
+  workflow_dispatch:
+
+jobs:
+  run-analytics-pipeline:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pandas numpy openpyxl
+
+      - name: Execute automated KPI pipeline
+        run: python task-5/scripts/automated_pipeline.py
+
+      - name: Upload automated Excel & KPI outputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: apexplanet-daily-kpi-report
+          path: |
+            task-5/output/processed_superstore.csv
+            task-5/output/ApexPlanet_Automated_KPI_Report.xlsx
+            task-5/output/kpi_summary.json
+          retention-days: 30

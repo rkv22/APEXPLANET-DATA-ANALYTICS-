@@ -1,0 +1,5 @@
+cluster,customer_count,avg_recency_days,avg_orders,avg_sales,avg_profit,avg_discount,avg_margin_pct,segment_label
+0,181,128.29,7.0,11073.5,1718.21,0.07,15.74,Champions (High Value & Profit)
+1,238,55.91,7.0,6885.65,799.84,0.09,11.93,Recent Mid-Spend Buyers
+2,182,87.03,7.01,9031.03,-373.94,0.18,-4.27,Discount-Eroded (Low Margin)
+3,99,83.74,8.0,9818.87,1003.07,0.1,9.76,Steady Core Loyalists

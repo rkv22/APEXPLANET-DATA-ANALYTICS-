@@ -1,0 +1,239 @@
+{
+  "dataset_rows": 5000,
+  "statistics": {
+    "descriptive_stats": [
+      {
+        "feature": "sales",
+        "mean": 1251.7605,
+        "median": 954.735,
+        "mode": 61.2,
+        "std_dev": 1032.5306,
+        "skewness": 0.9447,
+        "ci_95_low": 1223.1338,
+        "ci_95_high": 1280.3872
+      },
+      {
+        "feature": "profit",
+        "mean": 106.5209,
+        "median": 77.685,
+        "mode": -0.0,
+        "std_dev": 409.2106,
+        "skewness": -1.3134,
+        "ci_95_low": 95.1757,
+        "ci_95_high": 117.8662
+      },
+      {
+        "feature": "quantity",
+        "mean": 5.012,
+        "median": 5.0,
+        "mode": 7.0,
+        "std_dev": 2.5847,
+        "skewness": -0.0034,
+        "ci_95_low": 4.9403,
+        "ci_95_high": 5.0837
+      },
+      {
+        "feature": "discount",
+        "mean": 0.1115,
+        "median": 0.0,
+        "mode": 0.0,
+        "std_dev": 0.1563,
+        "skewness": 1.7807,
+        "ci_95_low": 0.1071,
+        "ci_95_high": 0.1158
+      },
+      {
+        "feature": "profit_margin_pct",
+        "mean": 8.303,
+        "median": 15.0,
+        "mode": 15.0,
+        "std_dev": 24.7017,
+        "skewness": -1.503,
+        "ci_95_low": 7.6181,
+        "ci_95_high": 8.9878
+      },
+      {
+        "feature": "shipping_days",
+        "mean": 3.209,
+        "median": 3.0,
+        "mode": 3.0,
+        "std_dev": 1.2937,
+        "skewness": 0.2164,
+        "ci_95_low": 3.1731,
+        "ci_95_high": 3.2449
+      }
+    ],
+    "category_profit_ci_95": [
+      {
+        "category": "Furniture",
+        "n": 1660,
+        "mean_profit": -14.69,
+        "ci_95_low": -32.95,
+        "ci_95_high": 3.58
+      },
+      {
+        "category": "Office Supplies",
+        "n": 1669,
+        "mean_profit": 109.95,
+        "ci_95_low": 92.39,
+        "ci_95_high": 127.5
+      },
+      {
+        "category": "Technology",
+        "n": 1671,
+        "mean_profit": 223.51,
+        "ci_95_low": 202.24,
+        "ci_95_high": 244.78
+      }
+    ],
+    "ttest_discount_profit": {
+      "low_disc_mean": 260.61,
+      "high_disc_mean": -263.15,
+      "t_statistic": 42.6979,
+      "p_value": 1.8054872085727365e-283,
+      "significant_0_05": true
+    },
+    "ttest_tech_vs_furn_profit": {
+      "tech_mean": 223.51,
+      "furn_mean": -14.69,
+      "t_statistic": 16.6661,
+      "p_value": 6.535204539307172e-60,
+      "significant_0_05": true
+    },
+    "chi2_category_vs_profitable": {
+      "chi2_statistic": 456.1357,
+      "dof": 2,
+      "p_value": 8.941153737014407e-100,
+      "significant_0_05": true
+    },
+    "chi2_discount_band_vs_profitable": {
+      "chi2_statistic": 3151.0082,
+      "dof": 4,
+      "p_value": 0.0,
+      "significant_0_05": true
+    }
+  },
+  "time_series": {
+    "daily_points": 700,
+    "weekly_points": 101,
+    "monthly_points": 23,
+    "weekly_sma4_mae": 10898.27,
+    "weekly_sma4_rmse": 13478.72,
+    "next_week_sma4_forecast": 60495.01,
+    "monthly_sma3_mae": 25397.45,
+    "monthly_sma3_rmse": 33054.91,
+    "next_month_sma3_forecast": 262990.73
+  },
+  "clustering": {
+    "n_customers": 700,
+    "optimal_k": 4,
+    "silhouette_k4": 0.241,
+    "pca_variance_explained_pct": [
+      36.09,
+      21.21
+    ],
+    "cluster_profiles": [
+      {
+        "cluster": 0,
+        "customer_count": 181,
+        "avg_recency_days": 128.29,
+        "avg_orders": 7.0,
+        "avg_sales": 11073.5,
+        "avg_profit": 1718.21,
+        "avg_discount": 0.07,
+        "avg_margin_pct": 15.74,
+        "segment_label": "Champions (High Value & Profit)"
+      },
+      {
+        "cluster": 1,
+        "customer_count": 238,
+        "avg_recency_days": 55.91,
+        "avg_orders": 7.0,
+        "avg_sales": 6885.65,
+        "avg_profit": 799.84,
+        "avg_discount": 0.09,
+        "avg_margin_pct": 11.93,
+        "segment_label": "Recent Mid-Spend Buyers"
+      },
+      {
+        "cluster": 2,
+        "customer_count": 182,
+        "avg_recency_days": 87.03,
+        "avg_orders": 7.01,
+        "avg_sales": 9031.03,
+        "avg_profit": -373.94,
+        "avg_discount": 0.18,
+        "avg_margin_pct": -4.27,
+        "segment_label": "Discount-Eroded (Low Margin)"
+      },
+      {
+        "cluster": 3,
+        "customer_count": 99,
+        "avg_recency_days": 83.74,
+        "avg_orders": 8.0,
+        "avg_sales": 9818.87,
+        "avg_profit": 1003.07,
+        "avg_discount": 0.1,
+        "avg_margin_pct": 9.76,
+        "segment_label": "Steady Core Loyalists"
+      }
+    ]
+  },
+  "predictive_models": {
+    "logistic_regression": {
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "roc_auc": 1.0,
+      "confusion_matrix": [
+        [
+          311,
+          0
+        ],
+        [
+          0,
+          689
+        ]
+      ],
+      "top_3_features": [
+        {
+          "feature": "discount",
+          "abs_coef": 10.980874829026764,
+          "coef": -10.980874829026764
+        },
+        {
+          "feature": "category_Technology",
+          "abs_coef": 6.25765636298288,
+          "coef": 6.25765636298288
+        },
+        {
+          "feature": "category_Office Supplies",
+          "abs_coef": 3.0025754113754366,
+          "coef": 3.0025754113754366
+        }
+      ]
+    },
+    "linear_regression": {
+      "r2_score": 0.6103,
+      "mae": 166.32,
+      "rmse": 280.69,
+      "top_3_features": [
+        {
+          "feature": "discount",
+          "abs_coef": 288.000744836755,
+          "coef": -288.000744836755
+        },
+        {
+          "feature": "category_Technology",
+          "abs_coef": 112.67832243589496,
+          "coef": 112.67832243589496
+        },
+        {
+          "feature": "sales",
+          "abs_coef": 98.37952393074292,
+          "coef": 98.37952393074292
+        }
+      ]
+    }
+  }
+}

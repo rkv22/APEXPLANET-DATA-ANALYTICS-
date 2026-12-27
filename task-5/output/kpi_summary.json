@@ -1,0 +1,10 @@
+{
+  "run_timestamp_utc": "2026-12-27T05:52:54.089582+00:00",
+  "total_orders": 5000,
+  "unique_customers": 700,
+  "total_sales": 6258802.42,
+  "total_profit": 532604.74,
+  "profit_margin_pct": 8.51,
+  "loss_orders": 1211,
+  "loss_order_rate_pct": 24.22
+}
